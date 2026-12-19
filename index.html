@@ -33,7 +33,13 @@ tr.subcategory td{background:#eef0ff;font-weight:700;font-family:Georgia,serif;f
 .price{font-family:Georgia,serif;font-style:italic;white-space:nowrap;text-align:center}
 .note{background:#e8f7fb;padding:15px;border-radius:14px;line-height:1.5;margin:12px 0}
 .action{display:block;text-align:center;background:var(--green);color:white;text-decoration:none;padding:15px;border-radius:14px;font-weight:bold;margin:16px 0}
-.hiring-img{width:100%;max-width:340px;display:block;margin:10px auto;border-radius:12px}
+.hiring-img{width:100%;max-width:520px;display:block;margin:14px auto;border-radius:12px}
+.hiring-page h2{font-size:clamp(25px,5vw,32px);margin:10px 0 18px}
+.hiring-page .note{font-size:18px;line-height:1.65;padding:18px 20px}
+.daily-table tr.item td.name{font-size:19px;line-height:1.45}
+.daily-table tr.item td.weight{font-size:16px}
+.daily-table tr.item td.price{font-size:21px}
+.daily-table tr.category td,.daily-table tr.subcategory td{font-size:16px;line-height:1.4;padding:13px 12px}
 footer{text-align:center;color:#679aa7;padding:22px;font-size:12px}
 @media(min-width:650px){nav{grid-template-columns:repeat(5,minmax(0,1fr))}main{padding:22px}td,th{padding:14px}}
 @media(max-width:600px){
@@ -61,7 +67,14 @@ footer{text-align:center;color:#679aa7;padding:22px;font-size:12px}
   tr.item td.details{grid-column:1/-1;text-align:left;padding-top:5px;font-size:14px}
   tr.category,tr.subcategory{display:block;margin:12px 0 8px}
   tr.category td,tr.subcategory td{display:block;width:100%;padding:11px 9px;border-radius:9px;font-size:13px;line-height:1.3}
-  .note{font-size:14px;padding:13px}
+  .note{font-size:16px;line-height:1.55;padding:15px}
+  .hiring-page h2{font-size:27px;margin:12px 0 18px}
+  .hiring-page .hiring-img{max-width:100%;width:100%;margin:12px auto 16px}
+  .hiring-page .note{font-size:18px;line-height:1.6;padding:17px 16px;margin:14px 0}
+  .daily-table tr.item td.name{font-size:19px;line-height:1.45;padding:13px 14px 10px}
+  .daily-table tr.item td.weight{font-size:16px;padding:11px 14px 13px}
+  .daily-table tr.item td.price{font-size:21px;padding:11px 14px 13px}
+  .daily-table tr.category td,.daily-table tr.subcategory td{font-size:16px;line-height:1.4;padding:14px 12px}
   .action{padding:14px}
 }
 @media(max-width:360px){nav{gap:5px;padding:7px}nav button{font-size:11px;padding:8px 3px}main{padding-left:8px;padding-right:8px}}
@@ -96,7 +109,7 @@ function show(i){
  [...nav.children].forEach((b,j)=>b.classList.toggle('active',i===j));
  if(i<5){const m=currentMenus.weekdays[i];app.innerHTML=`<div class="day-date">${labels[i]} ${m.date||''}</div>${renderTable(m.rows)}`;}
  else if(i===5){app.innerHTML=`<h2>Меню на каждый день</h2>${renderTable(currentMenus.daily,true)}<div class="note">Заявка по предварительному заказу. При заказе гарнира отдельно его стоимость увеличивается до 100 рублей.<br>Телефон для оформления заказа: 8-960-900-23-55</div>`;}
- else if(i===6){app.innerHTML=`<h2>Мы ищем сотрудников!</h2><img class="hiring-img" src="hiring.png" alt="Объявление о наборе сотрудников"><div class="note"><b>В наш дружный коллектив требуются сотрудники.</b><br>Открытые вакансии и подробности можно уточнить по телефону.</div><div class="note">+7 960-900-23-55<br>+7 952-171-20-85 (WhatsApp)</div>`;}
+ else if(i===6){app.innerHTML=`<section class="hiring-page"><h2>Мы ищем сотрудников!</h2><img class="hiring-img" src="hiring.png" alt="Объявление о наборе сотрудников"><div class="note"><b>В наш дружный коллектив требуются сотрудники.</b><br>Открытые вакансии и подробности можно уточнить по телефону.</div><div class="note">+7 960-900-23-55<br>+7 952-171-20-85 (WhatsApp)</div></section>`;}
  else if(i===7){app.innerHTML=`<h2>Группа WhatsApp</h2><div class="note">Присоединяйтесь к группе «Раттатуй» и следите за меню и новостями.</div><a class="action" href="https://chat.whatsapp.com/E7i7RSvM4VE6SAIjyrfwxt" target="_blank" rel="noopener">Перейти в группу WhatsApp</a>`;}
  else {app.innerHTML=`<h2>Акции!</h2><div class="note">Информация об акциях появится здесь. Следите за обновлениями «Раттатуй»!</div>`;}
 }
