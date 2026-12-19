@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#38bfd2">
+<meta name="description" content="Раттатуй — служба доставки обедов">
+<link rel="manifest" href="manifest.json">
+<title>Раттатуй — доставка обедов</title>
+<style>
+:root{--blue:#61c3dc;--cyan:#16c9df;--pale:#eef0ff;--ink:#172d37;--green:#32c65b}
+*{box-sizing:border-box}body{margin:0;background:#f6fcff;color:var(--ink);font-family:Arial,sans-serif}
+header{background:linear-gradient(145deg,#8bd8e8,#159cc2);padding:16px 16px 20px;text-align:center;color:#fff}
+header img{width:min(230px,65vw);max-height:150px;object-fit:contain;background:#fff;border-radius:18px;padding:4px}
+header h1{font-size:23px;margin:12px 0 3px;text-shadow:0 1px 2px #47899a}
+header p{margin:0;font-weight:600}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px;background:#dff7fb;position:sticky;top:0;z-index:5}
+nav button{border:0;border-radius:12px;background:#fff;color:#167e98;padding:12px 7px;min-width:0;min-height:54px;font-weight:700;font-size:13px;line-height:1.2;overflow-wrap:anywhere;box-shadow:0 2px 5px #b8e3ea}
+nav button.active{background:#20bcd1;color:white}
+main{width:100%;max-width:900px;margin:auto;padding:14px}
+h2{text-align:center;color:#167e98;margin:8px 0 16px;font-size:22px;line-height:1.2}
+.day-date{text-align:center;font-weight:bold;font-family:Georgia,serif;margin:8px 0 18px;font-size:20px}
+.table-wrap{overflow-x:auto;background:white;border-radius:12px;box-shadow:0 2px 9px #d5edf1}
+table{width:100%;border-collapse:collapse;min-width:0;table-layout:fixed}
+td,th{border:1px solid #c9cbd0;padding:12px 10px;overflow-wrap:anywhere}
+th{background:var(--blue);color:#fff;font-size:12px;letter-spacing:.3px}
+td.name{font-family:Georgia,serif;font-style:italic;font-size:16px;line-height:1.3}
+td.weight{white-space:nowrap;text-align:center;font-family:Georgia,serif;font-style:italic;font-size:14px}
+td.details{font-family:Georgia,serif;font-style:italic;text-align:center;font-size:14px;line-height:1.45}
+tr.item:nth-child(even){background:var(--pale)}
+tr.category td{background:var(--blue);color:white;font-weight:800;text-transform:uppercase;text-align:center;font-size:12px;letter-spacing:.4px}
+tr.subcategory td{background:#eef0ff;font-weight:700;font-family:Georgia,serif;font-style:italic}
+.price{font-family:Georgia,serif;font-style:italic;white-space:nowrap;text-align:center}
+.note{background:#e8f7fb;padding:15px;border-radius:14px;line-height:1.5;margin:12px 0}
+.action{display:block;text-align:center;background:var(--green);color:white;text-decoration:none;padding:15px;border-radius:14px;font-weight:bold;margin:16px 0}
+.hiring-img{width:100%;max-width:340px;display:block;margin:10px auto;border-radius:12px}
+footer{text-align:center;color:#679aa7;padding:22px;font-size:12px}
+@media(min-width:650px){nav{grid-template-columns:repeat(5,minmax(0,1fr))}main{padding:22px}td,th{padding:14px}}
+@media(max-width:600px){
+  header{padding:18px 14px 20px}
+  header img{width:min(230px,72vw);max-height:140px}
+  header h1{font-size:clamp(20px,5.5vw,25px);line-height:1.2}
+  header p{font-size:14px;line-height:1.35;margin-top:7px}
+  nav{gap:7px;padding:9px;}
+  nav button{font-size:12px;min-height:52px;padding:9px 5px}
+  main{padding:12px 10px}
+  h2{font-size:21px}
+  .day-date{font-size:18px}
+  .table-wrap{overflow:visible;background:transparent;box-shadow:none;border-radius:0}
+  table,tbody{display:block;width:100%}
+  thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  tr.item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;background:#fff;margin:0 0 10px;border:1px solid #d5e5e9;border-radius:12px;overflow:hidden;box-shadow:0 2px 7px #dceef1}
+  tr.item:nth-child(even){background:#eef0ff}
+  tr.item td{border:0;padding:10px 12px;min-width:0}
+  tr.item td:first-child{display:none}
+  tr.item td.name{grid-column:1/-1;font-size:16px;line-height:1.35;padding-bottom:8px}
+  tr.item td.weight{white-space:normal;text-align:left;font-size:14px;padding-top:5px;color:#41616b}
+  tr.item td.price{white-space:normal;text-align:right;font-size:15px;padding-top:5px;font-weight:700;color:#167e98}
+  tr.item td.details{grid-column:1/-1;text-align:left;padding-top:5px;font-size:14px}
+  tr.category,tr.subcategory{display:block;margin:12px 0 8px}
+  tr.category td,tr.subcategory td{display:block;width:100%;padding:11px 9px;border-radius:9px;font-size:13px;line-height:1.3}
+  .note{font-size:14px;padding:13px}
+  .action{padding:14px}
+}
+@media(max-width:360px){nav{gap:5px;padding:7px}nav button{font-size:11px;padding:8px 3px}main{padding-left:8px;padding-right:8px}}
+</style>
+</head>
+<body>
+<header>
+<img src="logo.png" alt="Логотип Раттатуй">
+<h1>Служба доставки обедов «Раттатуй»</h1>
+<p>Сделайте свой стол вкусным и полезным!</p>
+</header>
+<nav id="nav"></nav>
+<main id="app"></main>
+<footer>«Раттатуй» · Служба доставки обедов<br><a href="admin.html" style="color:#168da5">Управление меню</a></footer>
+<script src="menus.js"></script>
+<script>
+const labels=["Понедельник","Вторник","Среда","Четверг","Пятница","Меню на каждый день","Ищем сотрудников!","WhatsApp","Акции!"];
+const nav=document.getElementById('nav'), app=document.getElementById('app');
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderTable(rows, daily=false){
+ let out='<div class="table-wrap"><table class="'+(daily?'daily-table':'weekday-table')+'"><thead><tr><th>РАЗДЕЛ</th><th>НАИМЕНОВАНИЕ</th>'+(daily?'<th>ВЕС</th><th>ЦЕНА</th>':'<th>ВЕС / ЦЕНА</th>')+'</tr></thead><tbody>';
+ for(const r of rows){
+  if(r.type==='cat') out+=`<tr class="category"><td colspan="${daily?4:3}">${esc(r.name)}</td></tr>`;
+  else if(r.type==='sub') out+=`<tr class="subcategory"><td colspan="${daily?4:3}">${esc(r.name)}</td></tr>`;
+  else if(daily) out+=`<tr class="item"><td></td><td class="name">${esc(r.name)}</td><td class="weight">${esc(r.weight||'')}</td><td class="price">${esc(r.price||'')}</td></tr>`;
+  else out+=`<tr class="item"><td></td><td class="name">${esc(r.name)}</td><td class="details">${[r.weight,r.price].filter(Boolean).map(esc).join(' · ')}</td></tr>`;
+ }
+ return out+'</tbody></table></div>';
+}
+function getMenus(){try{return JSON.parse(localStorage.getItem('rattatuyMenus'))||menus}catch(e){return menus}}
+let currentMenus=getMenus();
+function show(i){
+ [...nav.children].forEach((b,j)=>b.classList.toggle('active',i===j));
+ if(i<5){const m=currentMenus.weekdays[i];app.innerHTML=`<div class="day-date">${labels[i]} ${m.date||''}</div>${renderTable(m.rows)}`;}
+ else if(i===5){app.innerHTML=`<h2>Меню на каждый день</h2>${renderTable(currentMenus.daily,true)}<div class="note">Заявка по предварительному заказу. При заказе гарнира отдельно его стоимость увеличивается до 100 рублей.<br>Телефон для оформления заказа: 8-960-900-23-55</div>`;}
+ else if(i===6){app.innerHTML=`<h2>Мы ищем сотрудников!</h2><img class="hiring-img" src="hiring.png" alt="Объявление о наборе сотрудников"><div class="note"><b>В наш дружный коллектив требуются сотрудники.</b><br>Открытые вакансии и подробности можно уточнить по телефону.</div><div class="note">+7 960-900-23-55<br>+7 952-171-20-85 (WhatsApp)</div>`;}
+ else if(i===7){app.innerHTML=`<h2>Группа WhatsApp</h2><div class="note">Присоединяйтесь к группе «Раттатуй» и следите за меню и новостями.</div><a class="action" href="https://chat.whatsapp.com/E7i7RSvM4VE6SAIjyrfwxt" target="_blank" rel="noopener">Перейти в группу WhatsApp</a>`;}
+ else {app.innerHTML=`<h2>Акции!</h2><div class="note">Информация об акциях появится здесь. Следите за обновлениями «Раттатуй»!</div>`;}
+}
+labels.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s;b.onclick=()=>show(i);nav.appendChild(b)});
+show(0);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js');
+</script>
+</body></html>
