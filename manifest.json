@@ -1,0 +1,10 @@
+{
+  "name": "Раттатуй — доставка обедов",
+  "short_name": "Раттатуй",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6fcff",
+  "theme_color": "#38bfd2",
+  "lang": "ru",
+  "orientation": "portrait"
+}
