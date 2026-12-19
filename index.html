@@ -54,8 +54,10 @@ footer{text-align:center;color:#679aa7;padding:22px;font-size:12px}
   tr.item td{border:0;padding:10px 12px;min-width:0}
   tr.item td:first-child{display:none}
   tr.item td.name{grid-column:1/-1;font-size:16px;line-height:1.35;padding-bottom:8px}
-  tr.item td.weight{white-space:normal;text-align:left;font-size:14px;padding-top:5px;color:#41616b}
-  tr.item td.price{white-space:normal;text-align:right;font-size:15px;padding-top:5px;font-weight:700;color:#167e98}
+  tr.item td.weight{white-space:normal;text-align:left;font-size:14px;padding:9px 12px 10px;color:#41616b;background:rgba(97,195,220,.10);border-top:1px solid #dcecf0}
+  tr.item td.weight::before{content:'Вес';display:block;font:700 10px Arial,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#7b9ba4;margin-bottom:3px}
+  tr.item td.price{white-space:normal;text-align:right;font-size:16px;padding:9px 12px 10px;font-weight:700;color:#167e98;background:rgba(97,195,220,.10);border-top:1px solid #dcecf0}
+  tr.item td.price::before{content:'Цена';display:block;font:700 10px Arial,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#7b9ba4;margin-bottom:3px}
   tr.item td.details{grid-column:1/-1;text-align:left;padding-top:5px;font-size:14px}
   tr.category,tr.subcategory{display:block;margin:12px 0 8px}
   tr.category td,tr.subcategory td{display:block;width:100%;padding:11px 9px;border-radius:9px;font-size:13px;line-height:1.3}
@@ -80,12 +82,11 @@ const labels=["Понедельник","Вторник","Среда","Четве
 const nav=document.getElementById('nav'), app=document.getElementById('app');
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function renderTable(rows, daily=false){
- let out='<div class="table-wrap"><table class="'+(daily?'daily-table':'weekday-table')+'"><thead><tr><th>РАЗДЕЛ</th><th>НАИМЕНОВАНИЕ</th>'+(daily?'<th>ВЕС</th><th>ЦЕНА</th>':'<th>ВЕС / ЦЕНА</th>')+'</tr></thead><tbody>';
+ let out='<div class="table-wrap"><table class="'+(daily?'daily-table':'weekday-table')+'"><thead><tr><th>РАЗДЕЛ</th><th>НАИМЕНОВАНИЕ</th><th>ВЕС</th><th>ЦЕНА</th></tr></thead><tbody>';
  for(const r of rows){
-  if(r.type==='cat') out+=`<tr class="category"><td colspan="${daily?4:3}">${esc(r.name)}</td></tr>`;
-  else if(r.type==='sub') out+=`<tr class="subcategory"><td colspan="${daily?4:3}">${esc(r.name)}</td></tr>`;
-  else if(daily) out+=`<tr class="item"><td></td><td class="name">${esc(r.name)}</td><td class="weight">${esc(r.weight||'')}</td><td class="price">${esc(r.price||'')}</td></tr>`;
-  else out+=`<tr class="item"><td></td><td class="name">${esc(r.name)}</td><td class="details">${[r.weight,r.price].filter(Boolean).map(esc).join(' · ')}</td></tr>`;
+  if(r.type==='cat') out+=`<tr class="category"><td colspan="4">${esc(r.name)}</td></tr>`;
+  else if(r.type==='sub') out+=`<tr class="subcategory"><td colspan="4">${esc(r.name)}</td></tr>`;
+  else out+=`<tr class="item"><td></td><td class="name">${esc(r.name)}</td><td class="weight">${esc(r.weight||'')}</td><td class="price">${esc(r.price||'')}</td></tr>`;
  }
  return out+'</tbody></table></div>';
 }
