@@ -1,66 +1,73 @@
-(() => {
-  const $ = (id) => document.getElementById(id);
-  const client = window.supabase.createClient(window.RATTATUY_SUPABASE_URL, window.RATTATUY_SUPABASE_PUBLISHABLE_KEY);
-  let dishes = [];
-  let toastTimer;
-  const loginView = $('loginView'), appView = $('appView');
-  const esc = (value='') => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const showToast = (message) => { const el=$('toast'); el.textContent=message; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2800); };
-  const showLogin = () => { loginView.hidden=false; appView.hidden=true; };
-  const showApp = (email) => { loginView.hidden=true; appView.hidden=false; $('userEmail').textContent=email || 'Администратор'; $('avatar'); };
-  async function checkAdmin() {
-    const {data:{session}} = await client.auth.getSession();
-    if (!session) { showLogin(); return; }
-    const {data,error} = await client.from('admin_users').select('user_id').eq('user_id',session.user.id).maybeSingle();
-    if (error || !data) { await client.auth.signOut(); showLogin(); $('loginError').textContent='У этой учётной записи нет прав администратора.'; return; }
-    showApp(session.user.email); await loadDishes();
-  }
-  $('loginForm').addEventListener('submit', async (event) => {
-    event.preventDefault(); $('loginError').textContent='';
-    const button=$('loginForm').querySelector('button'); button.disabled=true; button.textContent='Входим…';
-    const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
-    button.disabled=false; button.textContent='Войти в панель';
-    if(error){$('loginError').textContent=error.message==='Invalid login credentials'?'Неверная почта или пароль.':error.message;return;}
-    const {data:admin,error:adminError}=await client.from('admin_users').select('user_id').eq('user_id',data.user.id).maybeSingle();
-    if(adminError||!admin){await client.auth.signOut();$('loginError').textContent='Вход выполнен, но эта учётная запись не добавлена в список администраторов.';return;}
-    showApp(data.user.email); await loadDishes();
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#38bfd2"><title>Управление — Раттатуй</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#effaff;color:#244b58;font-family:Arial,sans-serif}
+header{background:linear-gradient(135deg,#35bfd0,#80e1e9);padding:20px;color:white;text-align:center}
+main{max-width:900px;margin:auto;padding:14px}.card{background:white;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 9px #cde9ef}
+h2{color:#168da5;margin:0 0 12px}.muted{color:#648b94;font-size:13px;line-height:1.45}
+label{display:block;font-weight:bold;font-size:13px;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #bddce3;border-radius:9px;font:inherit;background:#fff}
+button,.btn{border:0;border-radius:10px;padding:12px 15px;background:#25b9ce;color:white;font-weight:bold;cursor:pointer;margin:5px 4px 5px 0}
+button.secondary{background:#e5f6fa;color:#167e98}button.danger{background:#d94d4d}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.item{border:1px solid #d5e9ed;border-radius:10px;padding:12px;margin:9px 0}
+.item strong{display:block;margin-bottom:8px}.item small{color:#678b94}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Раттатуй!</h1><b>Управление меню</b></header>
+<main>
+<div class="card">
+<h2>Важно о текущей версии</h2>
+<p class="muted">Это локальная панель-прототип: изменения сохраняются в браузере этого устройства. Они пока не публикуются для всех посетителей сайта и не синхронизируются между телефонами. Для общей публикации следующим этапом подключим серверную базу данных и защищённый вход. Не вводи сюда реальные пароли.</p>
+</div>
+<div class="card">
+<h2>Выбрать меню</h2>
+<label for="day">Раздел</label><select id="day">
+<option value="0">Понедельник</option><option value="1">Вторник</option><option value="2">Среда</option><option value="3">Четверг</option><option value="4">Пятница</option><option value="daily">Меню на каждый день</option>
+</select>
+<div id="entries"></div>
+<button id="add">+ Добавить блюдо</button>
+<button id="save">Сохранить изменения</button>
+<button class="secondary" id="reset">Сбросить локальные изменения</button>
+</div>
+<div class="card">
+<h2>Перенос и резервная копия</h2>
+<p class="muted">Экспортируй файл после изменений. Его можно будет импортировать на другом устройстве в этой версии прототипа.</p>
+<button id="export">Скачать резервную копию JSON</button>
+<label for="importFile">Загрузить резервную копию</label><input id="importFile" type="file" accept=".json,application/json">
+</div>
+<a href="index.html" class="btn" style="display:inline-block;text-decoration:none">← Вернуться в приложение</a>
+</main>
+<script src="menus.js"></script>
+<script>
+const KEY='rattatuyMenus';
+let data=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||menus}catch(e){return menus}})();
+const day=document.getElementById('day'), entries=document.getElementById('entries');
+function rows(){return day.value==='daily'?data.daily:data.weekdays[Number(day.value)].rows}
+function draw(){
+ entries.innerHTML='';
+ rows().forEach((r,i)=>{
+  const box=document.createElement('div');box.className='item';
+  const title=document.createElement('strong');title.textContent=(r.type==='cat'?'Категория: ':r.type==='sub'?'Подзаголовок: ':'Блюдо: ')+(r.name||'');
+  box.appendChild(title);
+  const fields=r.type?['name']:['name','weight','price'];
+  fields.forEach(k=>{
+   const lab=document.createElement('label');lab.textContent=k==='name'?'Название':k==='weight'?'Вес':'Цена';
+   const inp=document.createElement('input');inp.value=r[k]||'';inp.dataset.index=i;inp.dataset.key=k;
+   box.append(lab,inp);
   });
-  $('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();showLogin();});
-  client.auth.onAuthStateChange((_event,session)=>{if(!session)showLogin();});
-  async function loadDishes(){
-    $('dishGrid').innerHTML='<div class="loading">Загружаем библиотеку…</div>';
-    const {data,error}=await client.from('food_library').select('*').order('name');
-    if(error){$('dishGrid').innerHTML=`<div class="empty">Не удалось загрузить библиотеку.<br><small>${esc(error.message)}</small><br><br>Проверьте, что SQL-файл из комплекта выполнен в Supabase.</div>`;$('libraryNotice').hidden=false;$('libraryNotice').textContent='Таблица библиотеки ещё не создана или доступ запрещён. Существующие таблицы меню не затрагиваются.';return;}
-    $('libraryNotice').hidden=true; dishes=data||[]; renderDishes();
-  }
-  function renderDishes(){
-    const query=$('searchInput').value.trim().toLocaleLowerCase('ru'); const category=$('categoryFilter').value;
-    const filtered=dishes.filter(d=>(!category||d.category===category)&&(!query||[d.name,d.details,d.category].some(v=>(v||'').toLocaleLowerCase('ru').includes(query))));
-    $('dishCount').textContent=dishes.length; $('noPriceCount').textContent=dishes.filter(d=>d.current_price===null||d.current_price===undefined).length;
-    const cats=[...new Set(dishes.map(d=>d.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru')); $('categoryCount').textContent=cats.length;
-    const current=$('categoryFilter').value; $('categoryFilter').innerHTML='<option value="">Все категории</option>'+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join(''); $('categoryFilter').value=current;
-    $('categoryOptions').innerHTML=cats.map(c=>`<option value="${esc(c)}"></option>`).join('');
-    if(!filtered.length){$('dishGrid').innerHTML=`<div class="empty">${dishes.length?'По вашему запросу ничего не найдено.':'Библиотека пока пуста. Добавьте первое блюдо или позже импортируем проверенный каталог.'}</div>`;return;}
-    $('dishGrid').innerHTML=filtered.map(d=>`<article class="dish-card"><div class="dish-top"><div><h3>${esc(d.name)}</h3>${d.category?`<span class="category-pill">${esc(d.category)}</span>`:''}</div></div><p class="dish-details">${esc(d.details||'Состав пока не указан')}</p><div class="dish-meta"><span>${esc(d.weight||'Вес не указан')}</span><span class="dish-price">${d.current_price==null?'Цена не указана':`${esc(d.current_price)} ₽`}</span></div><div class="dish-meta" style="border:0;padding-top:5px"><span>${d.price_date?`Цена от ${esc(d.price_date)}`:'Дата цены не подтверждена'}</span><span></span></div><div class="dish-actions"><button data-edit="${d.id}">Изменить</button><button data-history="${d.id}">История цен</button><button class="delete" data-delete="${d.id}">Удалить</button></div></article>`).join('');
-    $('dishGrid').querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>openDish(b.dataset.edit)));
-    $('dishGrid').querySelectorAll('[data-history]').forEach(b=>b.addEventListener('click',()=>openHistory(b.dataset.history)));
-    $('dishGrid').querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>deleteDish(b.dataset.delete)));
-  }
-  $('searchInput').addEventListener('input',renderDishes); $('categoryFilter').addEventListener('change',renderDishes); $('refreshBtn').addEventListener('click',loadDishes);
-  const dialog=$('dishDialog');
-  function openDish(id=null){const d=id?dishes.find(x=>String(x.id)===String(id)):null;$('dishForm').reset();$('formError').textContent='';$('dishId').value=d?.id||'';$('dialogTitle').textContent=d?'Редактировать блюдо':'Новое блюдо';$('dishName').value=d?.name||'';$('dishCategory').value=d?.category||'';$('dishWeight').value=d?.weight||'';$('dishDetails').value=d?.details||'';$('dishPrice').value=d?.current_price??'';$('priceDate').value=d?.price_date||'';$('priceSource').value=d?.price_source||'';dialog.showModal();}
-  $('addDishBtn').addEventListener('click',()=>openDish()); $('closeDialog').addEventListener('click',()=>dialog.close()); $('cancelDish').addEventListener('click',()=>dialog.close());
-  $('dishForm').addEventListener('submit',async e=>{e.preventDefault();$('formError').textContent='';const id=$('dishId').value;const priceRaw=$('dishPrice').value;const payload={name:$('dishName').value.trim(),category:$('dishCategory').value.trim()||null,weight:$('dishWeight').value.trim()||null,details:$('dishDetails').value.trim()||null,current_price:priceRaw===''?null:Number(priceRaw),price_date:$('priceDate').value||null,price_source:$('priceSource').value.trim()||null};if(!payload.name){$('formError').textContent='Укажите название блюда.';return;}if(payload.current_price!==null&&(!Number.isFinite(payload.current_price)||payload.current_price<0)){$('formError').textContent='Проверьте цену.';return;}
-    const btn=$('dishForm').querySelector('[type=submit]');btn.disabled=true;btn.textContent='Сохраняем…';
-    let result;
-    if(id){const old=dishes.find(d=>String(d.id)===String(id));result=await client.from('food_library').update(payload).eq('id',id).select().single();if(!result.error&&old&&old.current_price!==payload.current_price&&payload.current_price!==null){const h=await client.from('food_price_history').insert({food_id:id,price:payload.current_price,price_date:payload.price_date,source_note:payload.price_source});if(h.error)result.error=h.error;}}
-    else{result=await client.from('food_library').insert(payload).select().single();if(!result.error&&payload.current_price!==null){const h=await client.from('food_price_history').insert({food_id:result.data.id,price:payload.current_price,price_date:payload.price_date,source_note:payload.price_source});if(h.error)result.error=h.error;}}
-    btn.disabled=false;btn.textContent='Сохранить блюдо';if(result.error){$('formError').textContent=result.error.message;return;}dialog.close();showToast('Блюдо сохранено');await loadDishes();
-  });
-  async function deleteDish(id){const d=dishes.find(x=>String(x.id)===String(id));if(!d||!confirm(`Удалить «${d.name}» из библиотеки? История цен также будет удалена.`))return;const {error}=await client.from('food_library').delete().eq('id',id);if(error){showToast('Не удалось удалить: '+error.message);return;}showToast('Блюдо удалено');await loadDishes();}
-  async function openHistory(id){const d=dishes.find(x=>String(x.id)===String(id));$('historyTitle').textContent=`История: ${d?.name||'блюдо'}`;$('historyList').innerHTML='<p class="muted">Загружаем историю…</p>';$('historyDialog').showModal();const {data,error}=await client.from('food_price_history').select('*').eq('food_id',id).order('price_date',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false});if(error){$('historyList').textContent=error.message;return;}if(!data.length){$('historyList').innerHTML='<p class="muted">История цен пока пуста.</p>';return;}$('historyList').innerHTML=data.map(h=>`<div class="history-row"><div><b>${esc(h.price)} ₽</b><small>${esc(h.price_date||'Дата не указана')}</small><br><small>${esc(h.source_note||'Источник не указан')}</small></div><small>${new Date(h.created_at).toLocaleDateString('ru-RU')}</small></div>`).join('');}
-  $('closeHistory').addEventListener('click',()=>$('historyDialog').close());
-  document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.section==='library'){showSection('library');return;}showSection(b.dataset.section);}));$('backLibraryBtn').addEventListener('click',()=>showSection('library'));
-  function showSection(section){const library=section==='library';$('librarySection').hidden=!library;$('placeholderSection').hidden=library;$('pageTitle').textContent=library?'Библиотека блюд':({builder:'Конструктор меню',promotions:'Акции',vacancies:'Вакансии'}[section]||'Раздел');$('comingTitle').textContent=({builder:'Конструктор меню',promotions:'Акции',vacancies:'Вакансии'}[section]||'Раздел готовится');document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.section===section));}
-  checkAdmin();
-})();
+  const actions=document.createElement('div');
+  const del=document.createElement('button');del.className='danger';del.textContent='Удалить';del.onclick=()=>{rows().splice(i,1);draw()};
+  const cat=document.createElement('button');cat.className='secondary';cat.textContent='Добавить категорию перед';cat.onclick=()=>{rows().splice(i,0,{type:'cat',name:'Новая категория'});draw()};
+  actions.append(del,cat);box.appendChild(actions);entries.appendChild(box);
+ });
+}
+function readInputs(){entries.querySelectorAll('input').forEach(x=>{rows()[Number(x.dataset.index)][x.dataset.key]=x.value})}
+day.onchange=draw;
+document.getElementById('add').onclick=()=>{readInputs();rows().push({name:'Новое блюдо',weight:'',price:''});draw()};
+document.getElementById('save').onclick=()=>{readInputs();localStorage.setItem(KEY,JSON.stringify(data));alert('Сохранено в этом браузере. Для публикации всем посетителям нужна серверная синхронизация.')};
+document.getElementById('reset').onclick=()=>{if(confirm('Удалить локальные изменения и вернуть исходное меню?')){localStorage.removeItem(KEY);data=menus;draw()}};
+document.getElementById('export').onclick=()=>{readInputs();const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='rattatuy-menu-backup.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!obj.weekdays||!obj.daily)throw Error();data=obj;localStorage.setItem(KEY,JSON.stringify(data));draw();alert('Резервная копия загружена')}catch(err){alert('Не удалось прочитать файл меню')}};
+draw();
+</script></body></html>
