@@ -1,1 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#dff7f8">
+  <title>Раттатуй — панель управления</title>
+  <link rel="stylesheet" href="./admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
+  <script src="./admin.js" defer></script>
+</head>
+<body>
+  <main id="loginView" class="login-wrap">
+    <section class="login-card">
+      <div class="brand-mark">Р</div>
+      <p class="eyebrow">РАТТАТУЙ · УПРАВЛЕНИЕ</p>
+      <h1>С возвращением!</h1>
+      <p class="muted">Войдите, чтобы управлять библиотекой блюд и меню.</p>
+      <form id="loginForm">
+        <label for="email">Электронная почта</label>
+        <input id="email" type="email" autocomplete="username" required placeholder="admin@example.com">
+        <label for="password">Пароль</label>
+        <input id="password" type="password" autocomplete="current-password" required placeholder="Ваш пароль">
+        <button class="primary full" type="submit">Войти в панель</button>
+      </form>
+      <p id="loginError" class="error" role="alert"></p>
+      <p class="tiny muted">Доступ разрешён только учётным записям администраторов.</p>
+    </section>
+  </main>
 
+  <div id="appView" class="app-shell" hidden>
+    <aside class="sidebar">
+      <div class="side-brand"><span class="brand-mark small">Р</span><div><b>Раттатуй</b><small>Панель управления</small></div></div>
+      <nav class="nav-list" aria-label="Разделы">
+        <button class="nav-item active" data-section="library"><span>▦</span> Библиотека блюд</button>
+        <button class="nav-item" data-section="builder"><span>▤</span> Конструктор меню <i>скоро</i></button>
+        <button class="nav-item" data-section="promotions"><span>✦</span> Акции <i>скоро</i></button>
+        <button class="nav-item" data-section="vacancies"><span>♧</span> Вакансии <i>скоро</i></button>
+      </nav>
+      <div class="sidebar-bottom"><span class="status-dot"></span><span>Подключение к базе</span><button id="logoutBtn" class="logout">Выйти ↗</button></div>
+    </aside>
+
+    <section class="workspace">
+      <header class="topbar"><div><p class="eyebrow">РАБОЧЕЕ ПРОСТРАНСТВО</p><h1 id="pageTitle">Библиотека блюд</h1></div><div class="user-chip"><span class="avatar">А</span><span id="userEmail">Администратор</span></div></header>
+      <section id="librarySection" class="content-section">
+        <div class="intro-row"><div><h2>Каталог блюд</h2><p class="muted">Храните блюда в одном месте и используйте их при составлении меню.</p></div><button id="addDishBtn" class="primary">＋ Добавить блюдо</button></div>
+        <div class="stats-row"><div class="stat-card"><span>Всего в библиотеке</span><b id="dishCount">—</b></div><div class="stat-card"><span>Без подтверждённой цены</span><b id="noPriceCount">—</b></div><div class="stat-card"><span>Категорий</span><b id="categoryCount">—</b></div></div>
+        <div class="toolbar"><div class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Поиск по названию или составу" aria-label="Поиск по блюдам"></div><select id="categoryFilter" aria-label="Фильтр по категории"><option value="">Все категории</option></select><button id="refreshBtn" class="secondary">Обновить</button></div>
+        <div id="libraryNotice" class="notice" hidden></div>
+        <div id="dishGrid" class="dish-grid"><div class="loading">Загружаем библиотеку…</div></div>
+      </section>
+      <section id="placeholderSection" class="content-section" hidden><div class="coming-card"><div class="coming-icon">✦</div><h2 id="comingTitle">Раздел готовится</h2><p class="muted">Сначала завершим библиотеку блюд, затем подключим этот раздел к общей базе.</p><button class="secondary" id="backLibraryBtn">Вернуться в библиотеку</button></div></section>
+    </section>
+  </div>
+
+  <dialog id="dishDialog" class="dish-dialog">
+    <form id="dishForm" method="dialog">
+      <div class="dialog-head"><div><p class="eyebrow">КАРТОЧКА БЛЮДА</p><h2 id="dialogTitle">Новое блюдо</h2></div><button type="button" class="icon-btn" id="closeDialog" aria-label="Закрыть">×</button></div>
+      <input id="dishId" type="hidden">
+      <div class="form-grid">
+        <div class="field span-2"><label for="dishName">Название блюда *</label><input id="dishName" required maxlength="160" placeholder="Например, Борщ домашний"></div>
+        <div class="field"><label for="dishCategory">Категория</label><input id="dishCategory" list="categoryOptions" maxlength="80" placeholder="Первые блюда"><datalist id="categoryOptions"></datalist></div>
+        <div class="field"><label for="dishWeight">Вес / объём</label><input id="dishWeight" maxlength="40" placeholder="300 г"></div>
+        <div class="field span-2"><label for="dishDetails">Состав / описание</label><textarea id="dishDetails" rows="3" maxlength="2000" placeholder="Ингредиенты и описание блюда"></textarea></div>
+        <div class="field"><label for="dishPrice">Последняя цена, ₽</label><input id="dishPrice" type="number" min="0" step="0.01" placeholder="Неизвестна"></div>
+        <div class="field"><label for="priceDate">Дата источника цены</label><input id="priceDate" type="date"></div>
+        <div class="field span-2"><label for="priceSource">Источник / примечание к цене</label><input id="priceSource" maxlength="250" placeholder="Например, меню за март 2026"></div>
+      </div>
+      <p class="form-hint">При изменении цены предыдущая запись останется в истории. Если дата неизвестна, оставьте поле пустым — цена не будет выдаваться за подтверждённую.</p>
+      <div id="formError" class="error" role="alert"></div>
+      <div class="dialog-actions"><button type="button" id="cancelDish" class="secondary">Отмена</button><button type="submit" class="primary">Сохранить блюдо</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="historyDialog" class="history-dialog"><div class="dialog-head"><div><p class="eyebrow">ИЗМЕНЕНИЕ СТОИМОСТИ</p><h2 id="historyTitle">История цен</h2></div><button class="icon-btn" id="closeHistory" aria-label="Закрыть">×</button></div><div id="historyList"></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
